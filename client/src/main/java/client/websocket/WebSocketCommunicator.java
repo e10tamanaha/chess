@@ -65,7 +65,7 @@ public class WebSocketCommunicator extends Endpoint {
         observer.notify(result);
     }
 
-    private void send(UserGameCommand command) {
+    public void send(UserGameCommand command) {
         String json = GSON.toJson(command);
         RemoteEndpoint.Basic connection = session.getBasicRemote();
         connection.sendText(json);
