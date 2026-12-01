@@ -17,9 +17,9 @@ public class WebSocketCommunicator extends Endpoint {
     private final ServerMessageObserver observer;
     private static final Gson GSON = new Gson();
 
-    public WebSocketCommunicator(String serverUrl, ServerMessageObserver observer) throws ResponseException {
+    public WebSocketCommunicator(String url, ServerMessageObserver observer) throws ResponseException {
         this.observer = observer;
-        String wsUrl = serverUrl.replaceFirst("^http", "ws") + "/ws";
+        String wsUrl = url.replaceFirst("^http", "ws") + "/ws";
 
         try {
             URI uri = URI.create(wsUrl);
