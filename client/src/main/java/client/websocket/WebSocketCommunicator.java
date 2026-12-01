@@ -11,6 +11,10 @@ import jakarta.websocket.WebSocketContainer;
 import jakarta.websocket.MessageHandler;
 import java.io.IOException;
 import java.net.URI;
+import websocket.messages.ServerMessage;
+import websocket.messages.LoadGameMessage;
+import websocket.messages.NotificationMessage;
+import websocket.messages.ErrorMessage;
 
 public class WebSocketCommunicator extends Endpoint {
     private final Session session;
@@ -39,4 +43,31 @@ public class WebSocketCommunicator extends Endpoint {
 
     @Override
     public void onOpen(Session session, EndpointConfig endpointConfig) {}
+
+    @Override
+    public void onError(Session session, Throwable throwable) {
+        System.err.println("" + throwable);
+    }
+
+    private void handleMessage(String json) {
+        ServerMessage message = GSON.fromJson(json, ServerMessage.class);
+
+        if (message == null || message.getServerMessageType() == null) {
+            throw new IllegalArgumentException("Error: message is either null or its server message type is null");
+        }
+
+        ServerMessage result = switch (message.getServerMessageType()) {
+            case LOAD_GAME -> GSON.fromJson(json, LoadGameMessage.class);
+            case ERROR -> GSON.fromJson(json, ErrorMessage.class);
+            case NOTIFICATION -> GSON.fromJson(json, NotificationMessage.class);
+        };
+        
+        observer.notify(result);
+    }
+
+    private void send(UserGameCommand command) {
+        String json = GSON.toJson(command);
+        RemoteEndpoint.Basic connection = session.getBasicRemote();
+        connection.sendText(json);
+    }
 }
