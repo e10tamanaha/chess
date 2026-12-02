@@ -68,6 +68,9 @@ public class WebSocketCommunicator extends Endpoint {
     }
 
     public void send(UserGameCommand command) throws ResponseException {
+        if (session == null || !session.isOpen()) {
+            throw new ResponseException("Error: connection is closed", 0);
+        }
         String json = GSON.toJson(command);
         RemoteEndpoint.Basic connection = session.getBasicRemote();
         try {
@@ -81,7 +84,7 @@ public class WebSocketCommunicator extends Endpoint {
         try {
             session.close();
         } catch (IOException exception) {
-            throw new ResponseException("Error: unable to close the connection" + exception);
+            throw new ResponseException("Error: unable to close the connection", exception);
         }
     }
 }
