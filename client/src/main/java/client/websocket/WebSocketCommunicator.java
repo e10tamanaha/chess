@@ -9,6 +9,7 @@ import jakarta.websocket.Endpoint;
 import jakarta.websocket.EndpointConfig;
 import jakarta.websocket.WebSocketContainer;
 import jakarta.websocket.MessageHandler;
+import jakarta.websocket.RemoteEndpoint;
 import java.io.IOException;
 import java.net.URI;
 import websocket.messages.ServerMessage;
@@ -65,9 +66,13 @@ public class WebSocketCommunicator extends Endpoint {
         observer.notify(result);
     }
 
-    public void send(UserGameCommand command) {
+    public void send(UserGameCommand command) throws IOException {
         String json = GSON.toJson(command);
         RemoteEndpoint.Basic connection = session.getBasicRemote();
         connection.sendText(json);
+    }
+
+    public void close() throws IOException {
+        session.close();
     }
 }
