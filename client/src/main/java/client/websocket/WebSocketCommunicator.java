@@ -16,6 +16,7 @@ import websocket.messages.ServerMessage;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
 import websocket.messages.ErrorMessage;
+import websocket.commands.UserGameCommand;
 
 public class WebSocketCommunicator extends Endpoint {
     private final Session session;
@@ -66,13 +67,21 @@ public class WebSocketCommunicator extends Endpoint {
         observer.notify(result);
     }
 
-    public void send(UserGameCommand command) throws IOException {
+    public void send(UserGameCommand command) throws ResponseException {
         String json = GSON.toJson(command);
         RemoteEndpoint.Basic connection = session.getBasicRemote();
-        connection.sendText(json);
+        try {
+            connection.sendText(json);
+        } catch (IOException exception) {
+            throw new ResponseException("Error: unable to send command", exception);
+        }
     }
 
-    public void close() throws IOException {
-        session.close();
+    public void close() throws ResponseException {
+        try {
+            session.close();
+        } catch (IOException exception) {
+            throw new ResponseException("Error: unable to close the connection" + exception);
+        }
     }
 }
