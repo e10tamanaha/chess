@@ -7,6 +7,7 @@ import model.AuthData;
 import model.UserData;
 import model.GameData;
 import chess.ChessGame;
+import chess.ChessMove;
 
 import java.io.IOException;
 import java.util.List;
@@ -17,6 +18,11 @@ import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 
+import client.websocket.WebSocketCommunicator;
+import client.websocket.ServerMessageObserver;
+import websocket.commands.UserGameCommand;
+import websocket.commands.MakeMoveCommand;
+
 public class ServerFacade {
     private static final HttpClient HTTP_CLIENT = HttpClient.newHttpClient();
     private static final Gson GSON = new Gson();
@@ -25,7 +31,7 @@ public class ServerFacade {
     private record CreateGameResponse(int gameID) {}
     private record JoinGameRequest(ChessGame.TeamColor playerColor, int gameID) {}
     private record ListGamesResponse(List<GameData> games) {}
-
+    private WebSocketCommunicator communicator = null;
     private final String serverUrl;
 
     public ServerFacade(int port) {
@@ -102,5 +108,38 @@ public class ServerFacade {
             400, "That game doesn't exist",
             401, "You must be logged in to join a game",
             403, "That color is already taken in this game"));
+    }
+
+    public void connect(String authToken, int gameID, ServerMessageObserver observer) throws ResponseException {
+        if (communicator != null) {
+            communicator.close();
+        }
+
+        communicator = new WebSocketCommunicator(serverUrl, observer);
+        UserGameCommand connect = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID);
+        communicator.send(connect);
+    }
+
+    private void checkAndSend(UserGameCommand command) throws ResponseException {
+        if (communicator == null) {
+            throw new ResponseException("Error: connection is closed", 0);
+        }
+
+        communicator.send(command);
+    }
+
+    public void makeMove(String authToken, int gameID, ChessMove move) throws ResponseException {
+        MakeMoveCommand makeMove = new MakeMoveCommand(authToken, gameID, move);
+        checkAndSend(makeMove);
+    }
+
+    public void resign(String authToken, int gameID) throws ResponseException {
+        UserGameCommand resign = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID);
+        checkAndSend(resign);
+    }
+
+    public void leave(String authToken, int gameID) throws ResponseException {
+        UserGameCommand leave = new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID);
+        checkAndSend(leave);
     }
 }
