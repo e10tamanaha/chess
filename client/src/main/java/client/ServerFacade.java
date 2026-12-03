@@ -141,5 +141,7 @@ public class ServerFacade {
     public void leave(String authToken, int gameID) throws ResponseException {
         UserGameCommand leave = new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID);
         checkAndSend(leave);
+        communicator.close();
+        communicator = null;
     }
 }
