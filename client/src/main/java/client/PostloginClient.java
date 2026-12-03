@@ -1,9 +1,7 @@
 package client;
 
-import chess.ChessBoard;
 import chess.ChessGame;
 import model.GameData;
-import ui.BoardRenderer;
 import java.util.List;
 
 public class PostloginClient {
@@ -11,6 +9,7 @@ public class PostloginClient {
     private final String authToken;
     private boolean loggedOut = false;
     private List<GameData> games = List.of();
+    private GameInformation information = null;
 
     public PostloginClient(ServerFacade facade, String authToken) {
         this.facade = facade;
@@ -73,13 +72,14 @@ public class PostloginClient {
             case "black" -> ChessGame.TeamColor.BLACK;
             default -> null;
         };
+
         if (color == null) {
             return "Color must be WHITE or BLACK";
         }
 
         facade.joinGame(authToken, game.gameID(), color);
-        return "Joined " + game.gameName() + " as " + params[1].toLowerCase() + ".\n"
-                + BoardRenderer.draw(boardFor(game), color);
+        information = new GameInformation(game.gameID(), color, false);
+        return "Joined " + game.gameName() + " as " + params[1].toLowerCase();
     }
 
     private String observe(String[] params) throws ResponseException {
@@ -88,13 +88,8 @@ public class PostloginClient {
         }
 
         GameData game = findGame(params[0]);
-        return "Observing " + game.gameName() + ".\n"
-                + BoardRenderer.draw(boardFor(game), ChessGame.TeamColor.WHITE);
-    }
-
-    private ChessBoard boardFor(GameData game) {
-        ChessGame chessGame = game.game() != null ? game.game() : new ChessGame();
-        return chessGame.getBoard();
+        information = new GameInformation(game.gameID(), ChessGame.TeamColor.WHITE, true);
+        return "Observing " + game.gameName();
     }
 
     private GameData findGame(String numberText) throws ResponseException {
@@ -142,5 +137,13 @@ public class PostloginClient {
                 observe <NUMBER> - watch a game
                 logout - sign out
                 help - show available commands""";
+    }
+
+    public GameInformation getGameInformation() {
+        return information;
+    }
+
+    public void clearGameInformation() {
+        information = null;
     }
 }

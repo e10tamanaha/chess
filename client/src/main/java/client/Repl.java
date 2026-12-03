@@ -3,13 +3,14 @@ package client;
 import java.util.Scanner;
 
 public class Repl {
-    private enum State {SIGNED_OUT, SIGNED_IN}
+    private enum State {SIGNED_OUT, SIGNED_IN, IN_GAME}
 
     private final ServerFacade facade;
     private final PreloginClient prelogin;
     private PostloginClient postlogin;
     private final Scanner scanner = new Scanner(System.in);
     private State state = State.SIGNED_OUT;
+    private GameplayClient gameplay;
 
     public Repl(ServerFacade facade) {
         this.facade = facade;
@@ -41,17 +42,26 @@ public class Repl {
     }
 
     private void printPrompt() {
-        System.out.print(state == State.SIGNED_OUT ? "[LOGGED_OUT] >>> " : "[LOGGED_IN] >>> ");
+        if (state == State.SIGNED_OUT) {
+            System.out.print("[SIGNED_OUT] >>> ");
+        } else if (state == State.SIGNED_IN) {
+            System.out.print("[SIGNED_IN] >>> ");
+        } else {
+            System.out.print("[IN_GAME] >>> ");
+        }
     }
 
     private String eval(String line) throws ResponseException {
         if (state == State.SIGNED_OUT) {
             return prelogin.eval(line);
+        } else if (state == State.SIGNED_IN) {
+            return postlogin.eval(line);
+        } else {
+            return gameplay.eval(line);
         }
-        return postlogin.eval(line);
     }
 
-    private void updateState() {
+    private void updateState() throws ResponseException {
         if (state == State.SIGNED_OUT && prelogin.getAuth() != null) {
             postlogin = new PostloginClient(facade, prelogin.getAuth().authToken());
             state = State.SIGNED_IN;
@@ -59,6 +69,12 @@ public class Repl {
             prelogin.clearAuth();
             postlogin = null;
             state = State.SIGNED_OUT;
+        } else if (state == State.SIGNED_IN && postlogin.getGameInformation() != null) {
+            GameInformation information = postlogin.getGameInformation();
+            gameplay = new GameplayClient(facade, prelogin.getAuth().authToken(), information);
+            gameplay.connect();
+            state = State.IN_GAME;
+            postlogin.clearGameInformation();
         }
     }
 }
