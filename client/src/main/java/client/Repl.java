@@ -71,10 +71,13 @@ public class Repl {
             state = State.SIGNED_OUT;
         } else if (state == State.SIGNED_IN && postlogin.getGameInformation() != null) {
             GameInformation information = postlogin.getGameInformation();
-            gameplay = new GameplayClient(facade, prelogin.getAuth().authToken(), information);
+            gameplay = new GameplayClient(facade, prelogin.getAuth(), information);
             gameplay.connect();
             state = State.IN_GAME;
             postlogin.clearGameInformation();
+        } else if (state == State.IN_GAME && gameplay.getGameInformation() == null) {
+            state = State.SIGNED_IN;
+            gameplay = null;
         }
     }
 }
