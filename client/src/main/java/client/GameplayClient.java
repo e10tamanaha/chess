@@ -118,7 +118,7 @@ public class GameplayClient implements ServerMessageObserver {
 
     private String highlight(String[] params) {
         if (params.length != 1) {
-            return "Enter one square that you want to get legal moves for.";
+            return "Enter highlight <SQUARE>.";
         }
 
         ChessPosition start;
@@ -130,7 +130,12 @@ public class GameplayClient implements ServerMessageObserver {
         }
 
         Collection<ChessMove> moves = game.validMoves(start);
-        Set<ChessPosition> targetSquares = new HashSet<>() {};
+        
+        if (moves == null) {
+            return "Cannot highlight empty square";
+        }
+
+        Set<ChessPosition> targetSquares = new HashSet<>();
 
         for (ChessMove move : moves) {
             targetSquares.add(move.getEndPosition());
