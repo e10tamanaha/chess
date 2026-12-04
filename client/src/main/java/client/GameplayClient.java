@@ -1,6 +1,10 @@
 package client;
 
 import chess.ChessGame;
+import chess.ChessMove;
+import chess.ChessNotation;
+import chess.ChessPiece;
+import chess.ChessPosition;
 import client.websocket.ServerMessageObserver;
 import model.AuthData;
 import websocket.messages.ServerMessage;
@@ -27,6 +31,7 @@ public class GameplayClient implements ServerMessageObserver {
         return switch(cmd.name()) {
             case "redraw" -> redraw();
             case "leave" -> leave();
+            case "move" -> move(cmd.params());
             case "help" -> help();
             default -> "Unknown command. Type help to see available commands.";
         };
@@ -45,6 +50,45 @@ public class GameplayClient implements ServerMessageObserver {
         } finally {
             left = true;
         }
+    }
+
+    private String move(String[] params) {
+        try {
+            ChessMove move = parseMove(params);
+            facade.makeMove(auth.authToken(), information.gameID(), move);
+            return "";
+        } catch (ResponseException exception) {
+            return exception.getMessage();
+        }
+    }
+
+    private ChessMove parseMove(String[] params) throws ResponseException {
+        if (params.length != 2 && params.length != 3) {
+            throw new ResponseException("Type in: move <FROM> <TO> [q|r|b|n]", 0);
+        }
+
+        ChessPosition start;
+        ChessPosition end;
+
+        try {
+            start = ChessNotation.parsePosition(params[0]);
+            end = ChessNotation.parsePosition(params[1]);
+        } catch (IllegalArgumentException exception) {
+            throw new ResponseException("Squares have to be a letter a-h and a number 1-8", 0);
+        }
+
+        ChessPiece.PieceType promotion = params.length == 3 ? parsePromotion(params[2]) : null;
+        return new ChessMove(start, end, promotion);
+    }
+
+    private ChessPiece.PieceType parsePromotion(String letter) throws ResponseException {
+        return switch (letter.toLowerCase()) {
+            case "q" -> ChessPiece.PieceType.QUEEN;
+            case "r" -> ChessPiece.PieceType.ROOK;
+            case "b" -> ChessPiece.PieceType.BISHOP;
+            case "n" -> ChessPiece.PieceType.KNIGHT;
+            default -> throw new ResponseException("Promotion piece has to be q, r, b, or n", 0);
+        };
     }
 
     public void connect() throws ResponseException {
