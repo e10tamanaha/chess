@@ -1,10 +1,6 @@
 package client;
 
-import chess.ChessGame;
-import chess.ChessMove;
-import chess.ChessNotation;
-import chess.ChessPiece;
-import chess.ChessPosition;
+import chess.*;
 import client.websocket.ServerMessageObserver;
 import model.AuthData;
 import websocket.messages.ServerMessage;
@@ -12,7 +8,11 @@ import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
 import websocket.messages.ErrorMessage;
 import ui.BoardRenderer;
+
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.Scanner;
+import java.util.Set;
 
 public class GameplayClient implements ServerMessageObserver {
     private final ServerFacade facade;
@@ -34,6 +34,7 @@ public class GameplayClient implements ServerMessageObserver {
             case "leave" -> leave();
             case "move" -> move(cmd.params());
             case "resign" -> resign();
+            case "highlight" -> highlight(cmd.params());
             case "help" -> help();
             default -> "Unknown command. Type help to see available commands.";
         };
@@ -113,6 +114,29 @@ public class GameplayClient implements ServerMessageObserver {
         } else {
             return "You have not resigned.";
         }
+    }
+
+    private String highlight(String[] params) {
+        if (params.length != 1) {
+            return "Enter one square that you want to get legal moves for.";
+        }
+
+        ChessPosition start;
+
+        try {
+            start = ChessNotation.parsePosition(params[0]);
+        } catch (IllegalArgumentException exception) {
+            return exception.getMessage();
+        }
+
+        Collection<ChessMove> moves = game.validMoves(start);
+        Set<ChessPosition> targetSquares = new HashSet<>() {};
+
+        for (ChessMove move : moves) {
+            targetSquares.add(move.getEndPosition());
+        }
+
+        return BoardRenderer.draw(game.getBoard(), information.perspective(), start, targetSquares);
     }
 
     public void connect() throws ResponseException {
