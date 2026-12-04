@@ -22,10 +22,16 @@ public class GameplayClient implements ServerMessageObserver {
 
     public String eval(String input) throws ResponseException {
         Command cmd = Command.parse(input);
+        System.out.println(cmd.name());
         return switch(cmd.name()) {
+            case "redraw" -> redraw();
             case "help" -> help();
             default -> "Unknown command. Type help to see available commands.";
         };
+    }
+
+    public String redraw() {
+        return BoardRenderer.draw(game.getBoard(), information.perspective());
     }
 
     public void connect() throws ResponseException {
@@ -34,11 +40,11 @@ public class GameplayClient implements ServerMessageObserver {
 
     private String help() {
         return """
-                redraw chess board - redraw the chess board
+                redraw - redraw the chess board
                 leave - leave the game
-                make move - make a move in the game
+                make_move - make a move in the game
                 resign - resign from the game
-                highlight legal moves - highlight legal moves you can make
+                highlight - highlight legal moves you can make
                 help - show available commands""";
     }
 
