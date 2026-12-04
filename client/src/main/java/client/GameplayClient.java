@@ -12,6 +12,7 @@ import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
 import websocket.messages.ErrorMessage;
 import ui.BoardRenderer;
+import java.util.Scanner;
 
 public class GameplayClient implements ServerMessageObserver {
     private final ServerFacade facade;
@@ -32,6 +33,7 @@ public class GameplayClient implements ServerMessageObserver {
             case "redraw" -> redraw();
             case "leave" -> leave();
             case "move" -> move(cmd.params());
+            case "resign" -> resign();
             case "help" -> help();
             default -> "Unknown command. Type help to see available commands.";
         };
@@ -89,6 +91,28 @@ public class GameplayClient implements ServerMessageObserver {
             case "n" -> ChessPiece.PieceType.KNIGHT;
             default -> throw new ResponseException("Promotion piece has to be q, r, b, or n", 0);
         };
+    }
+
+    private String resign() {
+        System.out.println("Do you really want to resign? (type yes/no)");
+        Scanner scanner = new Scanner(System.in);
+        String response = scanner.nextLine();
+
+        while (!response.equalsIgnoreCase("yes") && !response.equalsIgnoreCase("no")) {
+            System.out.println("Type either yes or no.");
+            response = scanner.nextLine();
+        }
+
+        if (response.equalsIgnoreCase("yes")) {
+            try {
+                facade.resign(auth.authToken(), information.gameID());
+                return "";
+            } catch (ResponseException exception) {
+                return exception.getMessage();
+            }
+        } else {
+            return "You have not resigned.";
+        }
     }
 
     public void connect() throws ResponseException {
