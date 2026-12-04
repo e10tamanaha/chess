@@ -7,6 +7,8 @@ import model.GameData;
 import chess.ChessGame;
 import chess.ChessMove;
 import chess.InvalidMoveException;
+import service.records.GameplayContext;
+import service.records.MoveResult;
 
 public class GameplayService {
     private final GameDAO gameDAO;
@@ -17,11 +19,13 @@ public class GameplayService {
         this.authenticator = authenticator;
     }
 
-    public GameplayContext connect(String authToken, Integer gameID) throws UnauthorizedException, BadRequestException, DataAccessException {
+    public GameplayContext connect(String authToken, Integer gameID)
+            throws UnauthorizedException, BadRequestException, DataAccessException {
         return loadContext(authToken, gameID);
     }
 
-    public MoveResult makeMove(String authToken, Integer gameID, ChessMove move) throws UnauthorizedException, BadRequestException, DataAccessException {
+    public MoveResult makeMove(String authToken, Integer gameID, ChessMove move)
+        throws UnauthorizedException, BadRequestException, DataAccessException {
         GameplayContext context = loadContext(authToken, gameID);
         PlayerRole role = context.role();
 

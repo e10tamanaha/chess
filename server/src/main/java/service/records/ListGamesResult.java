@@ -1,4 +1,4 @@
-package service;
+package service.records;
 
 import java.util.Collection;
 import model.GameData;

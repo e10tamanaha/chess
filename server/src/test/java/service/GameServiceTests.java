@@ -7,6 +7,11 @@ import model.AuthData;
 import model.GameData;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
+import service.records.CreateGameRequest;
+import service.records.CreateGameResult;
+import service.records.JoinGameRequest;
+import service.records.ListGamesResult;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class GameServiceTests {

@@ -4,6 +4,10 @@ import dataaccess.*;
 import java.util.Collection;
 import model.GameData;
 import model.AuthData;
+import service.records.CreateGameRequest;
+import service.records.CreateGameResult;
+import service.records.JoinGameRequest;
+import service.records.ListGamesResult;
 
 public class GameService {
     private final GameDAO gameDAO;
@@ -14,7 +18,7 @@ public class GameService {
         this.authenticator = authenticator;
     }
 
-    public CreateGameResult createGame(String authToken, CreateGameRequest request) 
+    public CreateGameResult createGame(String authToken, CreateGameRequest request)
         throws UnauthorizedException, BadRequestException, DataAccessException {
         authenticator.authenticate(authToken);
 
@@ -32,7 +36,7 @@ public class GameService {
         return new ListGamesResult(games);
     }
 
-    public void joinGame(String authToken, JoinGameRequest request) 
+    public void joinGame(String authToken, JoinGameRequest request)
         throws UnauthorizedException, BadRequestException, AlreadyTakenException, DataAccessException {
         AuthData authData = authenticator.authenticate(authToken);
 

@@ -6,6 +6,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
 import model.UserData;
 import org.mindrot.jbcrypt.BCrypt;
+import service.records.AuthResult;
+import service.records.LoginRequest;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class UserServiceTests {

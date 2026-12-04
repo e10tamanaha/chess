@@ -5,6 +5,8 @@ import model.UserData;
 import model.AuthData;
 import java.util.UUID;
 import org.mindrot.jbcrypt.BCrypt;
+import service.records.AuthResult;
+import service.records.LoginRequest;
 
 public class UserService {
     private final UserDAO userDAO;
