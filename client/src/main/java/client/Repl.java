@@ -75,7 +75,7 @@ public class Repl {
             gameplay.connect();
             state = State.IN_GAME;
             postlogin.clearGameInformation();
-        } else if (state == State.IN_GAME && gameplay.getGameInformation() == null) {
+        } else if (state == State.IN_GAME && gameplay.hasLeft()) {
             state = State.SIGNED_IN;
             gameplay = null;
         }

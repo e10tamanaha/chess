@@ -12,8 +12,9 @@ import ui.BoardRenderer;
 public class GameplayClient implements ServerMessageObserver {
     private final ServerFacade facade;
     private final AuthData auth;
-    private GameInformation information;
+    private final GameInformation information;
     private ChessGame game;
+    private boolean left = false;
 
     public GameplayClient(ServerFacade facade, AuthData auth, GameInformation information) {
         this.facade = facade;
@@ -31,14 +32,19 @@ public class GameplayClient implements ServerMessageObserver {
         };
     }
 
-    public String redraw() {
+    private String redraw() {
         return BoardRenderer.draw(game.getBoard(), information.perspective());
     }
 
-    public String leave() throws ResponseException {
-        facade.leave(auth.authToken(), information.gameID());
-        information = null;
-        return "You have left the game.";
+    private String leave() {
+        try {
+            facade.leave(auth.authToken(), information.gameID());
+            return "You have left the game. Type help to see available commands.";
+        } catch (ResponseException exception) {
+            return "The connection to the server was lost, but you've left the game.";
+        } finally {
+            left = true;
+        }
     }
 
     public void connect() throws ResponseException {
@@ -75,7 +81,7 @@ public class GameplayClient implements ServerMessageObserver {
         }
     }
 
-    public GameInformation getGameInformation() {
-        return information;
+    public boolean hasLeft() {
+        return left;
     }
 }
